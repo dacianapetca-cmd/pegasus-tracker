@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check-in Tracker – Pegasus Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A3B6E; --gold: #D4C59F; --gold-dark: #b8a87a;
+    --light-blue: #EBF2FA; --green: #00AA55; --red: #D94F3D;
+    --orange: #E8933A; --white: #FFFFFF; --gray: #8a9bb5; --text: #1a2a40;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #0d2147 0%, #1A3B6E 60%, #1e4a8a 100%); min-height: 100vh; color: var(--text); padding: 20px; }
+  .header { background: var(--navy); border-radius: 16px 16px 0 0; padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--gold); max-width: 1280px; margin: 0 auto; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .pegasus-icon { width: 46px; height: 46px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .header h1 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.4rem; font-weight: 700; }
+  .header p { color: rgba(212,197,159,0.6); font-size: 0.78rem; margin-top: 2px; }
+  .date-badge { background: rgba(212,197,159,0.15); border: 1px solid rgba(212,197,159,0.3); color: var(--gold); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
+  .container { background: var(--white); max-width: 1280px; margin: 0 auto; border-radius: 0 0 16px 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .toolbar { background: var(--light-blue); padding: 14px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #d0dff0; }
+  .toolbar input[type="text"] { flex: 1; min-width: 200px; padding: 9px 14px; border: 1px solid #c0d0e8; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; background: white; color: var(--text); outline: none; }
+  .toolbar input:focus { border-color: var(--navy); }
+  .btn { padding: 9px 18px; border: none; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .btn-primary { background: var(--navy); color: var(--gold); }
+  .btn-primary:hover { background: #142d55; }
+  .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn-outline:hover { background: var(--navy); color: var(--gold); }
+  .filter-bar { padding: 10px 24px; display: flex; gap: 8px; background: white; border-bottom: 1px solid #e8eef7; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 0.76rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.8px; margin-right: 4px; }
+  .filter-tab { padding: 5px 14px; border-radius: 20px; border: 1.5px solid #d0dff0; background: white; font-family: 'Source Sans 3', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--gray); transition: all 0.2s; }
+  .filter-tab.active, .filter-tab:hover { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+  .stats-bar { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid #e8eef7; }
+  .stat-item { padding: 14px 20px; text-align: center; border-right: 1px solid #e8eef7; }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-label { font-size: 0.73rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 3px; }
+  .stat-item.green .stat-num { color: var(--green); }
+  .stat-item.orange .stat-num { color: var(--orange); }
+  .stat-item.red .stat-num { color: var(--red); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  thead tr { background: var(--navy); color: var(--gold); }
+  th { padding: 11px 14px; text-align: left; font-family: 'Source Sans 3', sans-serif; font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.7px; white-space: nowrap; cursor: pointer; user-select: none; }
+  th:hover { background: #142d55; }
+  tbody tr { border-bottom: 1px solid #e8eef7; transition: background 0.15s; }
+  tbody tr:hover { background: #f4f8ff; }
+  td { padding: 11px 14px; vertical-align: middle; }
+  .name-last { font-weight: 700; color: var(--navy); }
+  .name-first { color: #555; font-size: 0.85rem; }
+  .dest-cell { font-weight: 600; color: var(--navy); }
+  .airline-cell { background: var(--light-blue); padding: 2px 8px; border-radius: 4px; font-size: 0.82rem; color: var(--navy); font-weight: 600; display: inline-block; }
+  .pnr-cell { font-family: monospace; font-size: 0.88rem; font-weight: 700; color: #444; letter-spacing: 1px; }
+  .date-cell { font-size: 0.85rem; white-space: nowrap; }
+  .date-label { font-size: 0.7rem; color: var(--gray); text-transform: uppercase; }
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 12px; font-size: 0.77rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: opacity 0.2s; white-space: nowrap; }
+  .status-badge:hover { opacity: 0.75; }
+  .status-badge.checked-in { background: rgba(0,170,85,0.12); color: var(--green); border: 1px solid rgba(0,170,85,0.3); }
+  .status-badge.pending    { background: rgba(232,147,58,0.12); color: var(--orange); border: 1px solid rgba(232,147,58,0.3); }
+  .status-badge.no-show    { background: rgba(217,79,61,0.12);  color: var(--red);    border: 1px solid rgba(217,79,61,0.3); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .checked-in .status-dot { background: var(--green); }
+  .pending .status-dot    { background: var(--orange); }
+  .no-show .status-dot    { background: var(--red); }
+  .row-actions { display: flex; gap: 5px; opacity: 0; transition: opacity 0.2s; }
+  tbody tr:hover .row-actions { opacity: 1; }
+  .icon-btn { width: 28px; height: 28px; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: transform 0.15s; }
+  .icon-btn.edit   { background: var(--light-blue); color: var(--navy); }
+  .icon-btn.delete { background: rgba(217,79,61,0.1); color: var(--red); }
+  .icon-btn:hover  { transform: scale(1.12); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(10,20,50,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: white; border-radius: 16px; width: 92%; max-width: 520px; box-shadow: 0 30px 80px rgba(0,0,0,0.4); overflow: hidden; transform: translateY(20px); transition: transform 0.25s; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { background: var(--navy); padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.1rem; }
+  .modal-close { background: none; border: none; color: rgba(212,197,159,0.6); font-size: 20px; cursor: pointer; }
+  .modal-close:hover { color: var(--gold); }
+  .modal-body { padding: 22px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group.full { grid-column: 1 / -1; }
+  .field-group label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gray); }
+  .field-group input, .field-group select { padding: 9px 12px; border: 1.5px solid #d0dff0; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; color: var(--text); background: var(--light-blue); outline: none; transition: border 0.2s; }
+  .field-group input:focus, .field-group select:focus { border-color: var(--navy); background: white; }
+  .modal-footer { padding: 14px 24px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #e8eef7; }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .footer { background: var(--navy); max-width: 1280px; margin: 8px auto 0; border-radius: 10px; padding: 11px 24px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--gold); }
+  .footer span { color: rgba(212,197,159,0.7); font-size: 0.77rem; }
+  .footer strong { color: var(--gold); }
+  @media (max-width: 700px) {
+    .stats-bar { grid-template-columns: repeat(2,1fr); }
+    .modal-body { grid-template-columns: 1fr; }
+    .header { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="pegasus-icon">✈️</div>
+    <div>
+      <h1>Pegasus Travel — Check-in Tracker</h1>
+      <p>Evidență pasageri · Pegasus Travel SRL, Timișoara</p>
+    </div>
+  </div>
+  <span class="date-badge" id="dateBadge">—</span>
+</div>
+
+<div class="container">
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="🔍  Caută după nume, destinație, companie, PNR..." oninput="renderTable()">
+    <button class="btn btn-primary" onclick="openModal()">+ Adaugă pasager</button>
+    <button class="btn btn-outline" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Status:</span>
+    <button class="filter-tab active" onclick="setFilter(this,'all')">Toți</button>
+    <button class="filter-tab" onclick="setFilter(this,'checked-in')">✅ Check-in făcut</button>
+    <button class="filter-tab" onclick="setFilter(this,'pending')">⏳ În așteptare</button>
+    <button class="filter-tab" onclick="setFilter(this,'no-show')">❌ No-show</button>
+    <span style="margin-left:auto;font-size:0.78rem;color:var(--gray)">Click pe status → schimbă starea</span>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total pasageri</div></div>
+    <div class="stat-item green"><div class="stat-num" id="statChecked">0</div><div class="stat-label">Check-in făcut</div></div>
+    <div class="stat-item orange"><div class="stat-num" id="statPending">0</div><div class="stat-label">În așteptare</div></div>
+    <div class="stat-item red"><div class="stat-num" id="statNoShow">0</div><div class="stat-label">No-show</div></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('last')">#  Nume ↕</th>
+          <th onclick="sortBy('first')">Prenume ↕</th>
+          <th onclick="sortBy('dest')">Destinație ↕</th>
+          <th onclick="sortBy('airline')">Companie ↕</th>
+          <th onclick="sortBy('pnr')">PNR ↕</th>
+          <th onclick="sortBy('depart')">Data plecare ↕</th>
+          <th onclick="sortBy('retur')">Data retur ↕</th>
+          <th onclick="sortBy('status')">Status ↕</th>
+          <th>Acțiuni</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="icon">🛫</div>
+      <p>Niciun pasager înregistrat. Apasă <strong>+ Adaugă pasager</strong> pentru a începe.</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Pegasus Travel SRL · Str. Mărășești nr. 7, ap. 15, Timișoara · <strong>0256 420 420</strong> · 0736 611 190</span>
+  <span><strong>office@pegasustravel.ro</strong></span>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Adaugă pasager</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Nume (CAPS)</label>
+        <input type="text" id="fLast" placeholder="ex: IONESCU">
+      </div>
+      <div class="field-group">
+        <label>Prenume (CAPS)</label>
+        <input type="text" id="fFirst" placeholder="ex: MARIA">
+      </div>
+      <div class="field-group full">
+        <label>Destinație</label>
+        <input type="text" id="fDest" placeholder="ex: Cancun, Tenerife, Dubai...">
+      </div>
+      <div class="field-group">
+        <label>Companie aeriană</label>
+        <input type="text" id="fAirline" placeholder="ex: Wizz Air, Ryanair...">
+      </div>
+      <div class="field-group">
+        <label>PNR</label>
+        <input type="text" id="fPNR" placeholder="ex: ABC123" style="font-family:monospace;letter-spacing:1px">
+      </div>
+      <div class="field-group">
+        <label>Data plecare</label>
+        <input type="date" id="fDepart">
+      </div>
+      <div class="field-group">
+        <label>Data retur</label>
+        <input type="date" id="fRetur">
+      </div>
+      <div class="field-group full">
+        <label>Status check-in</label>
+        <select id="fStatus">
+          <option value="pending">⏳ În așteptare</option>
+          <option value="checked-in">✅ Check-in făcut</option>
+          <option value="no-show">❌ No-show</option>
+        </select>
+      </div>
+      <div class="field-group full">
+        <label>Observații</label>
+        <input type="text" id="fNotes" placeholder="ex: bagaj suplimentar, loc fereastră...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Anulează</button>
+      <button class="btn btn-primary" onclick="savePassenger()">Salvează</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let passengers = JSON.parse(localStorage.getItem('pg_checkin3') || '[]');
+let currentFilter = 'all';
+let sortKey = 'last';
+let sortAsc = true;
+let editingId = null;
+
+const d = new Date();
+document.getElementById('dateBadge').textContent =
+  d.toLocaleDateString('ro-RO', {weekday:'short', day:'numeric', month:'long', year:'numeric'});
+
+function save() { localStorage.setItem('pg_checkin3', JSON.stringify(passengers)); }
+
+function setFilter(el, f) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = f;
+  renderTable();
+}
+
+function sortBy(key) {
+  sortAsc = sortKey === key ? !sortAsc : true;
+  sortKey = key;
+  renderTable();
+}
+
+function fmt(dateStr) {
+  if (!dateStr) return '—';
+  const [y,m,d] = dateStr.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let list = passengers.filter(p => {
+    const matchF = currentFilter === 'all' || p.status === currentFilter;
+    const matchQ = !q ||
+      (p.last||'').toLowerCase().includes(q) ||
+      (p.first||'').toLowerCase().includes(q) ||
+      (p.dest||'').toLowerCase().includes(q) ||
+      (p.airline||'').toLowerCase().includes(q) ||
+      (p.pnr||'').toLowerCase().includes(q);
+    return matchF && matchQ;
+  });
+
+  list.sort((a,b) => {
+    let av = (a[sortKey]||'').toLowerCase();
+    let bv = (b[sortKey]||'').toLowerCase();
+    return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+
+  document.getElementById('statTotal').textContent = passengers.length;
+  document.getElementById('statChecked').textContent = passengers.filter(p=>p.status==='checked-in').length;
+  document.getElementById('statPending').textContent = passengers.filter(p=>p.status==='pending').length;
+  document.getElementById('statNoShow').textContent = passengers.filter(p=>p.status==='no-show').length;
+
+  const tbody = document.getElementById('tableBody');
+  if (list.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('emptyState').style.display = 'block';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+
+  const sMap = {
+    'checked-in': `<span class="status-badge checked-in"><span class="status-dot"></span>Check-in ✓</span>`,
+    'pending':    `<span class="status-badge pending"><span class="status-dot"></span>În așteptare</span>`,
+    'no-show':    `<span class="status-badge no-show"><span class="status-dot"></span>No-show</span>`
+  };
+
+  tbody.innerHTML = list.map((p,i) => `
+    <tr>
+      <td><span class="name-last">${i+1}. ${p.last||'—'}</span></td>
+      <td><span class="name-first">${p.first||'—'}</span></td>
+      <td><span class="dest-cell">${p.dest||'—'}</span></td>
+      <td><span class="airline-cell">${p.airline||'—'}</span></td>
+      <td><span class="pnr-cell">${p.pnr||'—'}</span></td>
+      <td><div class="date-cell"><div class="date-label">Plecare</div>${fmt(p.depart)}</div></td>
+      <td><div class="date-cell"><div class="date-label">Retur</div>${fmt(p.retur)}</div></td>
+      <td onclick="cycleStatus('${p.id}')" title="Click pentru schimbare status">
+        ${sMap[p.status]||sMap['pending']}
+        ${p.notes ? `<br><small style="color:#aaa;font-size:0.71rem">${p.notes}</small>` : ''}
+      </td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn edit" onclick="openModal('${p.id}')">✏️</button>
+          <button class="icon-btn delete" onclick="del('${p.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function cycleStatus(id) {
+  const p = passengers.find(x=>x.id===id);
+  if (!p) return;
+  const c = {'pending':'checked-in','checked-in':'no-show','no-show':'pending'};
+  p.status = c[p.status]||'pending';
+  save(); renderTable();
+}
+
+function openModal(id) {
+  editingId = id||null;
+  document.getElementById('modalTitle').textContent = id ? 'Editează pasager' : 'Adaugă pasager';
+  if (id) {
+    const p = passengers.find(x=>x.id===id);
+    document.getElementById('fLast').value    = p.last||'';
+    document.getElementById('fFirst').value   = p.first||'';
+    document.getElementById('fDest').value    = p.dest||'';
+    document.getElementById('fAirline').value = p.airline||'';
+    document.getElementById('fPNR').value     = p.pnr||'';
+    document.getElementById('fDepart').value  = p.depart||'';
+    document.getElementById('fRetur').value   = p.retur||'';
+    document.getElementById('fStatus').value  = p.status||'pending';
+    document.getElementById('fNotes').value   = p.notes||'';
+  } else {
+    ['fLast','fFirst','fDest','fAirline','fPNR','fNotes'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('fDepart').value='';
+    document.getElementById('fRetur').value='';
+    document.getElementById('fStatus').value='pending';
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+function savePassenger() {
+  const last = document.getElementById('fLast').value.trim().toUpperCase();
+  const first = document.getElementById('fFirst').value.trim().toUpperCase();
+  if (!last || !first) { alert('Completează Numele și Prenumele!'); return; }
+  const data = {
+    last, first,
+    dest:    document.getElementById('fDest').value.trim(),
+    airline: document.getElementById('fAirline').value.trim(),
+    pnr:     document.getElementById('fPNR').value.trim().toUpperCase(),
+    depart:  document.getElementById('fDepart').value,
+    retur:   document.getElementById('fRetur').value,
+    status:  document.getElementById('fStatus').value,
+    notes:   document.getElementById('fNotes').value.trim()
+  };
+  if (editingId) {
+    const idx = passengers.findIndex(p=>p.id===editingId);
+    if (idx>-1) passengers[idx] = {...passengers[idx], ...data};
+  } else {
+    data.id = Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    passengers.push(data);
+  }
+  save(); closeModal(); renderTable();
+}
+
+function del(id) {
+  if (!confirm('Ștergi acest pasager?')) return;
+  passengers = passengers.filter(p=>p.id!==id);
+  save(); renderTable();
+}
+
+function exportCSV() {
+  const h = ['Nume','Prenume','Destinatie','Companie','PNR','Data plecare','Data retur','Status','Observatii'];
+  const rows = passengers.map(p=>[
+    p.last, p.first, p.dest||'', p.airline||'', p.pnr||'',
+    fmt(p.depart), fmt(p.retur), p.status||'', p.notes||''
+  ].map(v=>`"${v}"`).join(','));
+  const csv = [h.join(','),...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = `pegasus_checkin_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+document.getElementById('modalOverlay').addEventListener('click', e=>{
+  if (e.target===document.getElementById('modalOverlay')) closeModal();
+});
+
+renderTable();
+</script>
+</body>
+</html>
